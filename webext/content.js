@@ -1016,6 +1016,7 @@
 
     const CommonCommands = {
         AllTabs: () => { switchTab(); },
+        InteractiveWebSearch: () => { findUrl(); },
         SearchForward: () => isearch(false),
         SearchBackword: () => isearch(true),
         ScrollPageUp: scrollByPage(-1),
