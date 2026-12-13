@@ -924,6 +924,41 @@
         render();
     };
 
+    const parseUrl = (input) => {
+        // Search queries usually have whitespace.
+        if (/\s/.test(input)) {
+            return null;
+        }
+
+        // Check whether the user supplied a protocol.
+        const hasProtocol = /^https?:\/\//i.test(input);
+
+        try {
+            const url = new URL(hasProtocol ? input : 'https://' + input);
+
+            // Explicit HTTP/HTTPS URLs are accepted.
+            if (hasProtocol) {
+                return url.href;
+            }
+
+            // Don't interpret email addresses as URLs.
+            if (url.username || url.password) {
+                return null;
+            }
+
+            // Recognize domains, localhost, and IPs.
+            if (url.hostname.includes('.') ||
+                url.hostname === 'localhost' ||
+                url.hostname.startsWith('[')) {
+                return url.href;
+            }
+        } catch {
+            return null;
+        }
+
+        return null;
+    };
+    
     // Keys typed into the minibuffer.  Its <input> is edited with the
     // Edit commands, except C-n/C-p.
     const minibufferKey = (e) => {
