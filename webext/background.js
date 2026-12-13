@@ -83,7 +83,12 @@ const TabCommands = {
             .map(t => ({id: t.id, title: t.title, url: t.url}));
     },
     activateTab: (tab, id) => browser.tabs.update(id, {active: true}),
-    pageStatus: showPageStatus
+    pageStatus: showPageStatus,
+    openUrl: (tab, url) => browser.tabs.create({
+        url,
+        index: tab.index + 1,
+        openerTabId: tab.id
+    }),
 };
 
 browser.runtime.onMessage.addListener((msg, sender) => {
