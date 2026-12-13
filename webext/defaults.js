@@ -81,6 +81,7 @@ const FiremacsDefaults = {
         ['Edit', 'MoveBottom', 'M->', 'moves to the bottom'],
 
         ['Common', 'AllTabs', 'C-x b', 'switches tabs with filter'],
+        ['Common', 'InteractiveWebSearch', 'C-x C-f', 'opens a URL or searches the web'],
         ['Common', 'SearchForward', 'C-s', 'searches forward'],
         ['Common', 'SearchBackword', 'C-r', 'searches backward'],
         ['Common', 'ScrollPageUp', 'M-v', 'scrolls a page up'],
