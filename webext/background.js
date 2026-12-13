@@ -86,6 +86,7 @@ const TabCommands = {
     pageStatus: showPageStatus,
     openUrl: (tab, url) => browser.tabs.create({
         url,
+        windowId: tab.windowId,
         index: tab.index + 1,
         openerTabId: tab.id
     }),
