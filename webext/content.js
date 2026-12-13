@@ -924,6 +924,64 @@
         render();
     };
 
+    const parseUrl = (input) => {
+        // Search queries usually have whitespace.
+        if (/\s/.test(input)) {
+            return null;
+        }
+
+        // Check whether the user supplied a protocol.
+        const hasProtocol = /^https?:\/\//i.test(input);
+
+        try {
+            const url = new URL(hasProtocol ? input : 'https://' + input);
+
+            // Explicit HTTP/HTTPS URLs are accepted.
+            if (hasProtocol) {
+                return url.href;
+            }
+
+            // Don't interpret email addresses as URLs.
+            if (url.username || url.password) {
+                return null;
+            }
+
+            // Recognize domains, localhost, and IPs.
+            if (url.hostname.includes('.') ||
+                url.hostname === 'localhost' ||
+                url.hostname.startsWith('[')) {
+                return url.href;
+            }
+        } catch {
+            return null;
+        }
+
+        return null;
+    };
+    
+    // Small limitation: WebExtension API prohibits opening file:// and about:*, so only web search and http{,s}:// will work.
+    const findUrl = () => {
+        mini.open('Find URL or search: ', {
+            escape: 'cancel',
+
+            onAccept: () => {
+                const query = mini.value().trim();
+                mini.close();
+
+                if (!query) return;
+
+                const url = parseUrl(query);
+
+                browser.runtime.sendMessage({
+                    command: url ? 'openUrl' : 'webSearch',
+                    arg: url || query,
+                });
+            },
+
+            onCancel: () => mini.close()
+        });
+    };
+
     // Keys typed into the minibuffer.  Its <input> is edited with the
     // Edit commands, except C-n/C-p.
     const minibufferKey = (e) => {
@@ -958,6 +1016,7 @@
 
     const CommonCommands = {
         AllTabs: () => { switchTab(); },
+        InteractiveWebSearch: () => { findUrl(); },
         SearchForward: () => isearch(false),
         SearchBackword: () => isearch(true),
         ScrollPageUp: scrollByPage(-1),
