@@ -959,6 +959,29 @@
         return null;
     };
     
+    // Small limitation: WebExtension API prohibits opening file:// and about:*, so only web search and http{,s}:// will work.
+    const findUrl = () => {
+        mini.open('Find URL or search: ', {
+            escape: 'cancel',
+
+            onAccept: () => {
+                const query = mini.value().trim();
+                mini.close();
+
+                if (!query) return;
+
+                const url = parseUrl(query);
+
+                browser.runtime.sendMessage({
+                    command: url ? 'openUrl' : 'webSearch',
+                    arg: url || query,
+                });
+            },
+
+            onCancel: () => mini.close()
+        });
+    };
+
     // Keys typed into the minibuffer.  Its <input> is edited with the
     // Edit commands, except C-n/C-p.
     const minibufferKey = (e) => {
